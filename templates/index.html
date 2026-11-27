@@ -1,0 +1,34 @@
+{% extends "layout_atas.html" %}
+{% block title %}Kost Penginapan Gen Z | Cari Kamar Nyaman{% endblock %}
+{% block content %}
+<section class="hero-section">
+ <div class="container">
+  <div class="row align-items-center g-5">
+   <div class="col-lg-7">
+    <div class="eyebrow"><span></span> HUNIAN NYAMAN • HARGA BERSAHABAT</div>
+    <h1 class="hero-title">Temukan ruang nyaman untuk <span>cerita barumu.</span></h1>
+    <p class="hero-copy">Pilihan kamar kost modern, bersih, dan nyaman untuk mahasiswa maupun pekerja. Lihat kamar yang tersedia dan pilih yang paling cocok.</p>
+    <a class="btn btn-warning btn-lg rounded-pill px-4 fw-bold" href="#daftar-kamar">Jelajahi Kamar <span class="ms-2">↗</span></a>
+   </div>
+   <div class="col-lg-5"><div class="hero-card"><div class="hero-card-glow"></div><div class="hero-card-content"><span class="small text-uppercase">Your next place</span><h3>Feel at home.<br>Live your way.</h3><div class="hero-line"></div><span class="small">KOST PENGINAPAN GEN Z</span></div></div></div>
+  </div>
+ </div>
+</section>
+<section class="container py-5" id="daftar-kamar">
+ <div class="section-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+  <div><div class="eyebrow">PILIHAN HUNIAN</div><h2 class="section-title">Kamar pilihan <span>untukmu.</span></h2><p class="text-secondary mb-0">Informasi harga dan fasilitas kamar tersedia di bawah ini.</p></div>
+  <span class="room-count">{{ rooms|length }} pilihan kamar</span>
+ </div>
+ <div class="row g-4 mt-2">
+ {% for room in rooms %}
+  <div class="col-md-6 col-xl-4"><article class="room-card h-100">
+    <div class="room-image-wrap"><img src="{{ url_for('static', filename='uploads/' + room.image) }}" alt="{{ room.title }}" class="room-image"><span class="image-tag">KOST GEN Z</span></div>
+    <div class="p-4"><h3 class="room-title">{{ room.title }}</h3><div class="price-line">Rp {{ "{:,.0f}".format(room.price).replace(",", ".") }} <small>/ bulan</small></div><p class="room-desc">{{ room.description }}</p>
+    {% if room.facilities %}<div class="facility-label">FASILITAS</div><div class="facility-text">{{ room.facilities }}</div>{% endif %}</div>
+  </article></div>
+ {% else %}
+  <div class="col-12"><div class="empty-state"><div class="empty-icon">⌂</div><h3>Belum ada kamar ditampilkan</h3><p>Admin dapat login untuk menambahkan foto dan informasi kamar pertama.</p><a href="{{ url_for('login') }}" class="btn btn-dark rounded-pill px-4">Login Admin</a></div></div>
+ {% endfor %}
+ </div>
+</section>
+{% endblock %}

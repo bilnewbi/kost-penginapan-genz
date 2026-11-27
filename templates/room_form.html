@@ -1,0 +1,14 @@
+{% extends "layout_atas.html" %}
+{% block title %}{{ 'Edit' if room else 'Tambah' }} Kamar | Kost Gen Z{% endblock %}
+{% block content %}
+<section class="container form-section"><a href="{{ url_for('dashboard') }}" class="back-link">← Kembali ke dashboard</a>
+ <div class="form-card mt-3"><div class="eyebrow">MANAJEMEN KAMAR</div><h1>{{ 'Edit informasi' if room else 'Tambah kamar' }} <span>kost.</span></h1><p class="text-secondary">Isi informasi kamar dengan jelas agar calon penghuni mudah memilih.</p>
+ <form method="post" enctype="multipart/form-data" class="mt-4"><label class="form-label">Nama kamar</label><input class="form-control form-control-lg" name="title" value="{{ room.title if room else '' }}" placeholder="Contoh: Kamar Deluxe A1" required>
+ <label class="form-label mt-3">Harga per bulan (Rupiah)</label><input class="form-control form-control-lg" type="number" name="price" min="1" value="{{ room.price if room else '' }}" placeholder="Contoh: 850000" required>
+ <label class="form-label mt-3">Deskripsi singkat spesifikasi kamar</label><textarea class="form-control" name="description" rows="4" placeholder="Contoh: Kamar nyaman dengan ventilasi baik dan pencahayaan alami." required>{{ room.description if room else '' }}</textarea>
+ <label class="form-label mt-3">Fasilitas kamar</label><input class="form-control form-control-lg" name="facilities" value="{{ room.facilities if room else '' }}" placeholder="Kasur, lemari, meja belajar, Wi-Fi, kamar mandi dalam">
+ <label class="form-label mt-3">Foto kamar {{ '(opsional jika tidak ingin mengganti)' if room else '' }}</label><input class="form-control form-control-lg" type="file" name="photo" accept=".jpg,.jpeg,.png,.webp" {{ 'required' if not room else '' }}>
+ {% if room %}<img class="form-preview mt-3" src="{{ url_for('static', filename='uploads/' + room.image) }}" alt="Foto kamar saat ini">{% endif %}
+ <button class="btn btn-warning btn-lg rounded-pill w-100 mt-4 fw-bold">{{ 'Simpan Perubahan' if room else 'Publikasikan Kamar' }}</button></form>
+ </div></section>
+{% endblock %}
