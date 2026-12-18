@@ -1,0 +1,424 @@
+{% include "layout_atas.html" %}
+
+<style>
+  #user-register-3d-scope {
+    position: relative;
+    min-height: calc(100vh - 76px);
+    overflow: hidden;
+    padding: 40px 16px;
+    background:
+      radial-gradient(circle at 20% 22%, rgba(37, 99, 235, 0.36), transparent 45%),
+      radial-gradient(circle at 82% 72%, rgba(6, 182, 212, 0.24), transparent 48%),
+      linear-gradient(145deg, #060d1b 0%, #0b1936 52%, #071226 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1200px;
+  }
+
+  #user-register-3d-scope .r3d-bg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  #user-register-3d-scope .r3d-grid-floor {
+    position: absolute;
+    inset: auto -20% -25% -20%;
+    height: 55%;
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+    background-size: 46px 46px;
+    transform: rotateX(68deg);
+    transform-origin: top center;
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent 85%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent 85%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #user-register-3d-scope .r3d-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(48px);
+    opacity: 0.55;
+    animation: r3dFloatOrb 11s ease-in-out infinite;
+  }
+
+  #user-register-3d-scope .r3d-orb--blue {
+    width: 320px;
+    height: 320px;
+    top: 8%;
+    left: 10%;
+    background: rgba(59, 130, 246, 0.45);
+  }
+
+  #user-register-3d-scope .r3d-orb--cyan {
+    width: 260px;
+    height: 260px;
+    bottom: 10%;
+    right: 12%;
+    background: rgba(34, 211, 238, 0.32);
+    animation-delay: -4s;
+  }
+
+  #user-register-3d-scope .r3d-prop {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: rgba(15, 33, 68, 0.78);
+    border: 1px solid rgba(96, 165, 250, 0.38);
+    box-shadow: 0 14px 30px rgba(2, 8, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transform-style: preserve-3d;
+  }
+
+  #user-register-3d-scope .r3d-prop--1 { top: 14%; left: 6%; }
+  #user-register-3d-scope .r3d-prop--2 { bottom: 16%; left: 14%; }
+  #user-register-3d-scope .r3d-prop--3 { top: 18%; right: 8%; }
+
+  #user-register-3d-scope .r3d-swing::before,
+  #user-register-3d-scope .r3d-swing--slow::before {
+    content: "";
+    position: absolute;
+    top: -38px;
+    left: 50%;
+    width: 1.5px;
+    height: 38px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, transparent, rgba(125, 211, 252, 0.75));
+    pointer-events: none;
+  }
+
+  #user-register-3d-scope .r3d-swing {
+    transform-origin: 50% -38px;
+    animation: r3dSwingGacor 5.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+
+  #user-register-3d-scope .r3d-swing--slow {
+    transform-origin: 50% -48px;
+    animation: r3dSwingGacor 7.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate-reverse;
+  }
+
+  #user-register-3d-scope .r3d-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  @media (min-width: 992px) {
+    #user-register-3d-scope .r3d-container {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
+    }
+  }
+
+  #user-register-3d-scope .r3d-showcase {
+    position: relative;
+    color: #f8fafc;
+    padding: 12px;
+    transform-style: preserve-3d;
+  }
+
+  #user-register-3d-scope .r3d-badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    margin-bottom: 14px;
+  }
+
+  #user-register-3d-scope .r3d-hero-title {
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    text-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  #user-register-3d-scope .r3d-hero-title span {
+    background: linear-gradient(90deg, #60a5fa, #22d3ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  #user-register-3d-scope .r3d-card {
+    position: relative;
+    background: rgba(10, 22, 48, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 24px;
+    padding: 32px 28px;
+    border: 1px solid rgba(96, 165, 250, 0.38);
+    box-shadow:
+      0 24px 60px rgba(2, 6, 23, 0.75),
+      0 0 0 1px rgba(34, 211, 238, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    transition: transform 0.2s ease-out, box-shadow 0.25s ease;
+    transform-style: preserve-3d;
+  }
+
+  #user-register-3d-scope .r3d-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    pointer-events: none;
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 20%),
+      rgba(56, 189, 248, 0.16),
+      transparent 65%
+    );
+  }
+
+  #user-register-3d-scope .auth-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #38bdf8;
+    margin-bottom: 8px;
+  }
+
+  #user-register-3d-scope .auth-title {
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #ffffff;
+    margin-bottom: 10px;
+  }
+
+  #user-register-3d-scope .auth-title span {
+    color: #38bdf8;
+  }
+
+  #user-register-3d-scope .auth-subtitle {
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    margin-bottom: 20px;
+  }
+
+  #user-register-3d-scope .form-group {
+    margin-bottom: 16px;
+  }
+
+  #user-register-3d-scope .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 6px;
+  }
+
+  #user-register-3d-scope .form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #user-register-3d-scope .form-group input::placeholder {
+    color: #94a3b8;
+  }
+
+  #user-register-3d-scope .form-group input:focus {
+    background: rgba(15, 23, 42, 0.92);
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22);
+  }
+
+  #user-register-3d-scope .btn-primary-auth {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    margin-top: 8px;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: #ffffff;
+    background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 55%, #06b6d4 100%);
+    box-shadow: 0 10px 28px rgba(14, 165, 233, 0.45);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  #user-register-3d-scope .btn-primary-auth::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+  }
+
+  #user-register-3d-scope .btn-primary-auth:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(34, 211, 238, 0.55);
+    filter: brightness(1.06);
+  }
+
+  #user-register-3d-scope .btn-primary-auth:hover::after {
+    left: 140%;
+  }
+
+  #user-register-3d-scope .auth-footer-text {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 0;
+  }
+
+  #user-register-3d-scope .auth-footer-text a {
+    color: #38bdf8;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  @keyframes r3dSwingGacor {
+    0% { transform: translate3d(0, 0, 0) rotate(-7.5deg); }
+    50% { transform: translate3d(0, 6px, 18px) rotate(0deg); }
+    100% { transform: translate3d(0, 0, 0) rotate(7.5deg); }
+  }
+
+  @keyframes r3dFloatOrb {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(18px, -16px, 0) scale(1.08); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #user-register-3d-scope .r3d-orb,
+    #user-register-3d-scope .r3d-swing,
+    #user-register-3d-scope .r3d-swing--slow {
+      animation: none;
+    }
+  }
+</style>
+
+<section id="user-register-3d-scope">
+  <div class="r3d-bg-layer" aria-hidden="true">
+    <div class="r3d-orb r3d-orb--blue"></div>
+    <div class="r3d-orb r3d-orb--cyan"></div>
+    <div class="r3d-prop r3d-prop--1 r3d-swing">🏠 Akun Baru</div>
+    <div class="r3d-prop r3d-prop--2 r3d-swing--slow">🛡️ Aman &amp; Cepat</div>
+    <div class="r3d-prop r3d-prop--3 r3d-swing">⚡ Kost Gen Z</div>
+  </div>
+  <div class="r3d-grid-floor" aria-hidden="true"></div>
+
+  <div class="r3d-container">
+    <div class="r3d-showcase d-none d-lg-block r3d-swing--slow">
+      <div class="r3d-badge-tag">Registrasi Pengguna</div>
+      <h2 class="r3d-hero-title">
+        Mulai Booking Kamar <span>Lebih Mudah</span>
+      </h2>
+      <p class="auth-subtitle mb-0">
+        Buat akun pengguna baru untuk melanjutkan proses booking dan pantau reservasi kamar Kost Gen Z.
+      </p>
+    </div>
+
+    <div class="r3d-card" id="userRegister3dCard">
+      <p class="auth-eyebrow">AKUN PENGGUNA</p>
+      <h1 class="auth-title">Buat akun <span>baru.</span></h1>
+      <p class="auth-subtitle">Daftar akun pengguna untuk melanjutkan booking kamar Kost Gen Z.</p>
+
+      <form method="POST" action="{{ url_for('user_register', next=next_url) }}" class="auth-form">
+        <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required minlength="4"
+                 placeholder="Minimal 4 karakter" autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required minlength="6"
+                 placeholder="Minimal 6 karakter" autocomplete="new-password">
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password">Konfirmasi Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" required
+                 placeholder="Ulangi password" autocomplete="new-password">
+        </div>
+
+        <button type="submit" class="btn-primary-auth">Daftar Sekarang</button>
+      </form>
+
+      <p class="auth-footer-text">
+        Sudah punya akun?
+        <a href="{{ url_for('user_login', next=next_url) }}">Masuk di sini</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const scope = document.getElementById("user-register-3d-scope");
+    const card = document.getElementById("userRegister3dCard");
+    if (!scope || !card) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let isTyping = false;
+    scope.addEventListener("focusin", (e) => {
+      if (e.target.matches("input, textarea, select")) {
+        isTyping = true;
+        card.style.transform = "translate3d(0, 0, 0)";
+      }
+    });
+    scope.addEventListener("focusout", () => { isTyping = false; });
+
+    scope.addEventListener("mousemove", (e) => {
+      const cardRect = card.getBoundingClientRect();
+      const mx = ((e.clientX - cardRect.left) / cardRect.width) * 100;
+      const my = ((e.clientY - cardRect.top) / cardRect.height) * 100;
+      card.style.setProperty("--mx", `${mx.toFixed(1)}%`);
+      card.style.setProperty("--my", `${my.toFixed(1)}%`);
+
+      if (isTyping || window.innerWidth < 992) return;
+      const rect = scope.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`;
+    });
+
+    scope.addEventListener("mouseleave", () => {
+      card.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+  })();
+</script>
+
+{% include "layout_bawah.html" %}

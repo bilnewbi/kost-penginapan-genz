@@ -1,0 +1,23 @@
+{% extends "layout_atas.html" %}
+{% block title %}Harus Login Dulu | Kost Gen Z{% endblock %}
+
+{% block content %}
+<div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+  <div class="text-center p-4 p-md-5 rounded-4 shadow-sm bg-white border" style="max-width: 440px; width: 100%;">
+    <div class="mb-3 fs-1">🔐</div>
+    <h2 class="fw-bold mb-2">Harus Login Dulu</h2>
+    <p class="text-secondary mb-4">
+      Silakan masuk ke akun <strong>Kost Penginapan Gen Z</strong> Anda untuk melanjutkan.
+    </p>
+
+    <div class="d-grid gap-3">
+      <a href="{{ url_for('user_login', next=next_url) }}" class="btn btn-dark btn-lg rounded-pill py-3 fw-semibold">
+        Masuk Sekarang
+      </a>
+      <a href="{{ url_for('user_register', next=next_url) }}" class="btn btn-outline-dark btn-lg rounded-pill py-3 fw-semibold">
+        Belum punya akun? Daftar
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+# Python & environment
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+instance/
+.env
+
+# Archives
+*.zip
+
+# User uploads (sensitive & runtime)
+static/uploads/*
+!static/uploads/.gitkeep

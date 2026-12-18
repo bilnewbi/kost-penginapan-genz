@@ -1,0 +1,127 @@
+{% extends "layout_atas.html" %}
+{% block content %}
+<div class="container my-4" style="max-width: 540px;">
+  <div class="mb-3">
+    <a href="{{ url_for('room_detail', room_id=room.id) }}" class="btn btn-sm btn-outline-secondary">
+      &larr; Ubah pilihan kamar
+    </a>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-4">
+      <div class="text-center mb-3">
+        <span class="badge bg-primary rounded-pill px-3 py-2">Detail Tamu & Ringkasan Biaya</span>
+      </div>
+
+      <h5 class="fw-bold mb-1">{{ room.title }}</h5>
+      <div class="text-muted small mb-3">{{ room.location or "Kost Gen Z" }}</div>
+      <hr>
+
+      <div class="mb-3">
+        <div class="small text-muted">Pilihan Anda</div>
+        <div class="fw-bold">{{ months }} bulan, {{ qty }} kamar untuk {{ guests }}</div>
+        <div class="small text-secondary">Preferensi: {{ smoking }}</div>
+      </div>
+      <hr>
+
+      <h6 class="fw-bold mb-3">Ringkasan biaya Anda</h6>
+      <div class="d-flex justify-content-between small mb-2">
+        <span>Harga sewa ({{ qty }} kamar &times; {{ months }} bln)</span>
+        <span>Rp {{ "{:,.0f}".format(harga_awal).replace(",", ".") }}</span>
+      </div>
+      <div class="d-flex justify-content-between small mb-3">
+        <span>Biaya layanan</span>
+        <span>Rp {{ "{:,.0f}".format(biaya_layanan).replace(",", ".") }}</span>
+      </div>
+
+      <div class="p-3 rounded-3 bg-light d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <div class="fw-bold fs-6">Total</div>
+          <div class="small text-muted">Estimasi biaya sewa</div>
+        </div>
+        <div class="fw-bold fs-5 text-primary">
+          Rp {{ "{:,.0f}".format(total_bayar).replace(",", ".") }}
+        </div>
+      </div>
+
+      <a href="#formDetailTamu" class="btn btn-primary w-100 py-2 fw-semibold mb-4">
+        &darr; Masukkan detail tamu
+      </a>
+
+      <form method="POST" id="formDetailTamu">
+        <input type="hidden" name="qty" value="{{ qty }}">
+        <input type="hidden" name="months" value="{{ months }}">
+        <input type="hidden" name="guests" value="{{ guests }}">
+        <input type="hidden" name="smoking" value="{{ smoking }}">
+
+        <h6 class="fw-bold mb-3">Data Tamu</h6>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Nama Lengkap</label>
+          <input type="text" name="nama_tamu" class="form-control" placeholder="Contoh: Budi Santoso" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">No. WhatsApp / HP</label>
+          <input type="tel" name="no_hp" class="form-control" placeholder="Contoh: 081234567890" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Tanggal Mulai Masuk</label>
+          <input type="date" id="tglMasuk" name="tgl_masuk" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Catatan Tambahan (Opsional)</label>
+          <textarea name="catatan" rows="2" class="form-control" placeholder="Jam tiba atau permintaan khusus"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-warning w-100 py-2 fw-bold">
+          Lanjutkan ke WhatsApp
+        </button>
+        <a href="{{ url_for('pembayaran_kamar', room_id=room.id, qty=qty, months=months, guests=guests, smoking=smoking) }}"
+   class="btn btn-dark w-100 py-2 fw-bold mt-2">
+  Bayar di Web
+</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const tglInput = document.getElementById("tglMasuk");
+  if (tglInput) {
+    const today = new Date().toISOString().split("T")[0];
+    tglInput.min = today;
+    if (!tglInput.value) {
+      tglInput.value = today;
+    }
+  }
+
+  const form = document.getElementById("formDetailTamu");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const namaInput = form.querySelector('[name="nama_tamu"]') || form.querySelector('[name="nama_lengkap"]') || form.querySelector('[name="nama"]');
+      const hpInput = form.querySelector('[name="no_hp"]');
+      const catatanInput = form.querySelector('[name="catatan"]');
+
+      const nama = (namaInput ? namaInput.value : "").trim();
+      const hp = (hpInput ? hpInput.value : "").trim();
+      const tgl = tglInput ? tglInput.value : "";
+      const catatan = (catatanInput ? catatanInput.value : "").trim();
+
+      const adminWa = "6289678434110";
+      const pesan = [
+        "Halo Admin Kost Penginapan Gen Z, saya ingin booking kamar:",
+        nama ? `Nama: ${nama}` : "",
+        hp ? `No. HP/WA: ${hp}` : "",
+        tgl ? `Tanggal Masuk: ${tgl}` : "",
+        catatan ? `Catatan: ${catatan}` : ""
+      ].filter(Boolean).join("\n");
+
+     const waUrl = `https://wa.me/${adminWa}?text=${encodeURIComponent(pesan)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    });
+  }
+})();
+</script>
+{% endblock %}

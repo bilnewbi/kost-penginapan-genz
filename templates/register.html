@@ -1,0 +1,11 @@
+{% extends "layout_atas.html" %}
+{% block title %}Daftar Admin | Kost Gen Z{% endblock %}
+{% block content %}
+<section class="auth-section container"><div class="auth-card">
+ <div class="eyebrow">PENGATURAN AWAL</div><h1>Buat akun <span>admin.</span></h1><p class="text-secondary">Pendaftaran ini hanya tersedia sebelum akun admin pertama dibuat.</p>
+ <form method="post" class="mt-4"><label class="form-label">Username</label><input class="form-control form-control-lg" name="username" minlength="4" required>
+ <label class="form-label mt-3">Password (minimal 8 karakter)</label><input class="form-control form-control-lg" type="password" name="password" minlength="8" required>
+ <label class="form-label mt-3">Ulangi password</label><input class="form-control form-control-lg" type="password" name="confirm_password" minlength="8" required>
+ <button class="btn btn-warning btn-lg rounded-pill w-100 mt-4 fw-bold">Daftar Admin</button></form>
+</div></section>
+{% endblock %}

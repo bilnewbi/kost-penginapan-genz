@@ -1,0 +1,321 @@
+{% extends "layout_atas.html" %}
+{% block title %}Login Admin | Kost Gen Z{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="eyebrow"><span></span> HUNIAN NYAMAN • HARGA BERSAHABAT</div>
+        <h1 class="hero-title">Temukan ruang nyaman untuk <span>cerita barumu.</span></h1>
+        <p class="hero-copy">Pilihan kamar kost modern, bersih, dan nyaman untuk mahasiswa maupun pekerja. Lihat kamar yang tersedia dan pilih yang paling cocok.</p>
+        <a class="btn btn-warning btn-lg rounded-pill px-4 fw-bold" href="#daftar-kamar">Jelajahi Kamar <span class="ms-2">↗</span></a>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-card">
+          <div class="hero-card-glow"></div>
+          <div class="hero-card-content">
+            <span class="small text-uppercase">Your next place</span>
+            <h3>Feel at home.<br>Live your way.</h3>
+            <div class="hero-line"></div>
+            <span class="small">KOST PENGINAPAN GEN Z</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5" id="daftar-kamar">
+  <div class="section-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+      <div class="eyebrow">PILIHAN HUNIAN</div>
+      <h2 class="section-title">Kamar pilihan <span>untukmu.</span></h2>
+      <p class="text-secondary mb-0">Informasi harga dan fasilitas kamar tersedia di bawah ini.</p>
+    </div>
+
+    <span class="room-count">{{ rooms|length }} pilihan kamar</span>
+  </div>
+
+  <form method="GET" action="{{ url_for('index') }}#daftar-kamar" class="row g-2 mt-3 align-items-center" id="mainSearchForm">
+    <div class="col-md-9">
+      <input type="text"
+             name="q"
+             value="{{ q or '' }}"
+             class="form-control form-control-lg rounded-pill px-4"
+             placeholder="Cari nama kamar, fasilitas (AC, WiFi, KM dalam), atau deskripsi...">
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-warning btn-lg rounded-pill px-4 fw-bold flex-fill">
+        Cari
+      </button>
+      {% if q %}
+        <a href="{{ url_for('index') }}#daftar-kamar" class="btn btn-outline-secondary btn-lg rounded-pill px-3">
+          Reset
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- PANEL / DRAWER FILTER LENGKAP (TERHUBUNG KE #mainSearchForm) -->
+    <div class="filter-overlay" id="filterOverlay" onclick="closeFilterDrawer()"></div>
+    <aside class="filter-drawer" id="filterDrawer">
+      <div class="filter-header">
+        <button type="button" class="filter-back-btn" onclick="closeFilterDrawer()">←</button>
+        <h3 class="filter-title">Filter</h3>
+        <span style="width: 28px;"></span>
+      </div>
+
+      <div class="filter-body">
+        <!-- 1. Jenis Sewa -->
+        <div class="filter-group">
+          <label class="filter-label">Jenis Sewa</label>
+          <div class="filter-pill-grid">
+            <label class="filter-pill-option">
+              <input type="radio" name="jenis_sewa" value="Bulanan" form="mainSearchForm" {{ 'checked' if request.args.get('jenis_sewa', 'Bulanan') == 'Bulanan' else '' }}>
+              <span>Bulanan</span>
+            </label>
+            <label class="filter-pill-option">
+              <input type="radio" name="jenis_sewa" value="Harian" form="mainSearchForm" {{ 'checked' if request.args.get('jenis_sewa') == 'Harian' else '' }}>
+              <span>Harian</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Kategori -->
+        <div class="filter-group">
+          <label class="filter-label">Kategori</label>
+          <div class="filter-pill-grid">
+            <label class="filter-pill-option">
+              <input type="radio" name="kategori" value="Kost" form="mainSearchForm" {{ 'checked' if request.args.get('kategori', 'Kost') == 'Kost' else '' }}>
+              <span>Kost</span>
+            </label>
+            <label class="filter-pill-option">
+              <input type="radio" name="kategori" value="Apartemen" form="mainSearchForm" {{ 'checked' if request.args.get('kategori') == 'Apartemen' else '' }}>
+              <span>Apartemen</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Tipe Penghuni -->
+        <div class="filter-group">
+          <label class="filter-label">Tipe Penghuni</label>
+          <div class="filter-radio-list">
+            {% for tipe in ['Semua', 'Campur', 'Pria', 'Wanita'] %}
+            <label class="filter-radio-item">
+              <input type="radio" name="tipe_penghuni" value="{{ tipe }}" form="mainSearchForm" {{ 'checked' if request.args.get('tipe_penghuni', 'Semua') == tipe else '' }}>
+              <span>{{ tipe }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- 4. Urutkan Berdasarkan -->
+        <div class="filter-group">
+          <label class="filter-label">Urutkan Berdasarkan</label>
+          <div class="filter-radio-list">
+            {% for urut in ['Paling Rekomendasi', 'Harga Termurah', 'Harga Tertinggi', 'Update Terbaru'] %}
+            <label class="filter-radio-item">
+              <input type="radio" name="urutkan" value="{{ urut }}" form="mainSearchForm" {{ 'checked' if request.args.get('urutkan', 'Paling Rekomendasi') == urut else '' }}>
+              <span>{{ urut }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- 5. Rentang Harga -->
+        <div class="filter-group">
+          <label class="filter-label">Rentang Harga</label>
+          <div class="price-range-inputs">
+            <input type="number" name="min_harga" id="minHarga" form="mainSearchForm" value="{{ request.args.get('min_harga', '0') }}" placeholder="0">
+            <span>—</span>
+            <input type="number" name="max_harga" id="maxHarga" form="mainSearchForm" value="{{ request.args.get('max_harga', '15000000') }}" placeholder="15000000">
+          </div>
+          <div class="price-preset-grid">
+            <button type="button" class="price-preset-btn" onclick="setHarga(0, 1000000)">&lt; 1 Juta</button>
+            <button type="button" class="price-preset-btn" onclick="setHarga(1000000, 3000000)">1-3 Juta</button>
+            <button type="button" class="price-preset-btn" onclick="setHarga(3000000, 5000000)">3-5 Juta</button>
+            <button type="button" class="price-preset-btn" onclick="setHarga(5000000, 15000000)">5+ Juta</button>
+          </div>
+        </div>
+
+        <!-- 6. Fasilitas -->
+        <div class="filter-group">
+          <label class="filter-label">Fasilitas</label>
+          {% set selected_fasilitas = request.args.getlist('fasilitas') %}
+          <div class="filter-check-list">
+            {% for fas in ['AC', 'TV', 'Lemari', 'Internet', 'Air Minum', 'Kamar Mandi Dalam', 'Kasur', 'Meja & Kursi', 'Parkir Motor', 'Parkir Mobil'] %}
+            <label class="filter-check-item">
+              <input type="checkbox" name="fasilitas" value="{{ fas }}" form="mainSearchForm" {{ 'checked' if fas in selected_fasilitas else '' }}>
+              <span>{{ fas }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Tombol Reset & Cari Sekarang -->
+      <div class="filter-footer">
+        <a href="{{ url_for('index') }}#daftar-kamar" class="btn-filter-reset">Reset</a>
+        <button type="submit" class="btn-filter-apply" form="mainSearchForm">Cari Sekarang</button>
+      </div>
+    </aside>
+
+    <script>
+      function openFilterDrawer() {
+        document.getElementById('filterDrawer').classList.add('is-open');
+        document.getElementById('filterOverlay').classList.add('is-open');
+      }
+      function closeFilterDrawer() {
+        document.getElementById('filterDrawer').classList.remove('is-open');
+        document.getElementById('filterOverlay').classList.remove('is-open');
+      }
+      function setHarga(minVal, maxVal) {
+        document.getElementById('minHarga').value = minVal;
+        document.getElementById('maxHarga').value = maxVal;
+      }
+    </script>
+
+    <div class="col-auto">
+      <button type="button" class="btn-filter-toggle" onclick="openFilterDrawer()" aria-label="Buka Filter">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="7" y1="12" x2="17" y2="12"></line>
+          <line x1="10" y1="17" x2="14" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </form>
+
+  <div class="row g-4 mt-2">
+    {% for room in rooms %}
+      <div class="col-md-6 col-xl-4">
+        <article class="room-card h-100">
+          <div class="p-3 pb-0">
+           <a href="{{ url_for('room_detail', room_id=room.id) }}"
+   class="btn-detail-kamar">
+  <span>Lihat Detail &amp; Foto</span>
+  <span class="btn-detail-badge">{{ (room.photos|length) + 1 }}</span>
+</a>
+          </div>
+
+          <div class="room-image-wrap mt-2">
+            <img src="{{ url_for('static', filename='uploads/' + room.image) }}"
+                 alt="{{ room.title }}"
+                 class="room-image">
+          </div>
+
+          {% if room.photos %}
+            <div class="d-flex gap-1 flex-wrap mt-2 px-3">
+              {% for p in room.photos %}
+                <img src="{{ url_for('static', filename='uploads/' + p.filename) }}"
+                     alt="{{ room.title }}"
+                     style="width: 44px; height: 32px; object-fit: cover; border-radius: 4px;">
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="p-4">
+            <h3 class="room-title">{{ room.title }}</h3>
+            <div class="price-line">Rp {{ "{:,.0f}".format(room.price) }} <small class="text-muted fw-normal">/ Bulan</small></div>
+            {% if room.description %}
+  <p class="room-desc">{{ room.description }}</p>
+{% endif %}
+{% if room.facilities %}
+  <div class="facility-label">FASILITAS</div>
+  <div class="idx-fac-list" data-raw-fac="{{ room.facilities or '' }}">
+    <div class="facility-text">{{ room.facilities }}</div>
+  </div>
+{% endif %}
+            {% if room.location %}
+              <div style="margin-top: 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: #b45309; text-transform: uppercase;">
+                LOKASI
+              </div>
+              <div style="margin-top: 2px; font-size: 0.9rem; color: #475569;">
+                {{ room.location }}
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="empty-state">
+          <div class="empty-icon">⌂</div>
+          <h3>Belum ada kamar ditampilkan</h3>
+          <p>Admin dapat login untuk menambahkan foto dan informasi kamar pertama.</p>
+          <a href="{{ url_for('login') }}" class="btn btn-dark rounded-pill px-4">Login Admin</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+<style>
+  .idx-fac-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .idx-fac-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    font-size: 0.78rem;
+    color: #1e293b;
+    line-height: 1.2;
+  }
+  .idx-fac-more {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    align-self: center;
+  }
+</style>
+
+<script>
+(function () {
+  function pickFacIcon(label) {
+    const t = label.toLowerCase();
+    if (t.includes("kasur") || t.includes("springbed") || t.includes("bantal")) return "🛏️";
+    if (t.includes("ac")) return "❄️";
+    if (t.includes("kipas")) return "🌀";
+    if (t.includes("lemari")) return "🚪";
+    if (t.includes("meja") || t.includes("kursi")) return "🪑";
+    if (t.includes("wifi") || t.includes("internet")) return "📶";
+    if (t.includes("tv")) return "📺";
+    if (t.includes("shower") || t.includes("toilet") || t.includes("kloset") || t.includes("mandi")) return "🚿";
+    if (t.includes("parkir") || t.includes("motor") || t.includes("mobil")) return "🅿️";
+    return "✓";
+  }
+
+  document.querySelectorAll(".idx-fac-list[data-raw-fac]").forEach((el) => {
+    const raw = (el.getAttribute("data-raw-fac") || "").trim();
+    if (!raw) return;
+
+    const parts = raw
+      .split(/[\n,•|]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (parts.length === 0) return;
+
+    const maxShow = 4;
+    const shown = parts.slice(0, maxShow);
+    const extra = parts.length - shown.length;
+
+    let html = shown
+      .map((item) => `<span class="idx-fac-chip"><span>${pickFacIcon(item)}</span><span>${item}</span></span>`)
+      .join("");
+
+    if (extra > 0) {
+      html += `<span class="idx-fac-more">+${extra} lagi</span>`;
+    }
+
+    el.innerHTML = html;
+  });
+})();
+</script>
+{% endblock %}

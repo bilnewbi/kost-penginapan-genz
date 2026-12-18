@@ -1,0 +1,913 @@
+{% set display_name = current_user.full_name if (current_user and current_user.full_name) else (current_user.username if current_user else (session.get("admin_username") or "Pengguna")) %}
+{% set initial_char = (display_name[0]|upper) if display_name else "P" %}
+{% set join_year = current_user.created_at.year if (current_user and current_user.created_at) else 2026 %}
+{% set is_verified_user = True if (session.get("admin_logged_in") or (current_user and current_user.is_verified)) else False %}
+{% set fav_ids = favorites | map(attribute='room_id') | list %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<div class="acc-page-wrap">
+  <div class="acc-shell acc-profile-banner">
+    <!-- Top Bar Ringkas -->
+    <div class="acc-topbar">
+      <a href="{{ url_for('index') }}" class="acc-top-link">&larr; Beranda</a>
+      <div class="acc-top-actions">
+        {% if session.get("user_id") %}
+          <a href="{{ url_for('logout') }}" class="btn-logout-nav">Keluar</a>
+        {% elif session.get("admin_id") %}
+          <a href="{{ url_for('dashboard') }}" class="btn-user-nav">Dashboard Admin</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="acc-flash-list">
+          {% for category, message in messages %}
+            <div class="acc-flash acc-flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Header Profil -->
+  <section class="acc-hero">
+        <div class="acc-avatar-ring">
+            {% if current_user and current_user.avatar_image %}
+              <img src="{{ url_for('static', filename='uploads/' ~ current_user.avatar_image) }}" alt="Foto Profil" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;">
+            {% else %}
+              <div class="acc-avatar">{{ initial_char }}</div>
+            {% endif %}
+          </div>
+      </div>
+
+      <div class="acc-name-row">
+        <h1 class="acc-name">{{ display_name }}</h1>
+        <button type="button" class="acc-edit-pencil" onclick="openAccTab('profile'); setTimeout(function(){ const p=document.getElementById('panel-profile'); const f=document.getElementById('full_name'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'}); if(f) f.focus(); }, 150);"
+          &#9998;
+        </button>
+      </div>
+
+      <p class="acc-since">Anggota sejak {{ join_year }}</p>
+
+      {% if is_verified_user %}
+        <span class="acc-badge acc-badge-verified">&#10003; Terverifikasi</span>
+      {% else %}
+        <button type="button" class="acc-badge acc-badge-unverified" onclick="openAccTab('profile')">
+          &#9432; Belum Terverifikasi
+        </button>
+      {% endif %}
+    </section>
+    <!-- Daftar Menu Utama -->
+    <div class="acc-menu-list">
+      <div class="acc-group-title">MENU</div>
+
+      <button type="button" class="acc-item" data-tab="profile" onclick="openAccTab('profile')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-brown">&#128100;</span>
+          <span class="acc-item-label">Profil</span>
+        </span>
+        <span class="acc-chevron">&rsaquo;</span>
+      </button>
+
+      <button type="button" class="acc-item" data-tab="password" onclick="openAccTab('password')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-green">&#128273;</span>
+          <span class="acc-item-label">Ubah Kata Sandi</span>
+        </span>
+        <span class="acc-chevron">&rsaquo;</span>
+      </button>
+
+      <div class="acc-group-title">AKTIVITAS</div>
+
+      <button type="button" class="acc-item" data-tab="reservations" onclick="openAccTab('reservations')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-blue">&#128197;</span>
+          <span class="acc-item-label">Reservasi</span>
+        </span>
+        <span class="acc-item-right">
+          <span class="acc-count">{{ reservations|length }}</span>
+          <span class="acc-chevron">&rsaquo;</span>
+        </span>
+      </button>
+
+      <button type="button" class="acc-item" data-tab="chat" onclick="openAccTab('chat')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-indigo">&#128172;</span>
+          <span class="acc-item-label">Chat</span>
+        </span>
+        <span class="acc-item-right">
+          <span class="acc-count">{{ chats|length }}</span>
+          <span class="acc-chevron">&rsaquo;</span>
+        </span>
+      </button>
+
+      <button type="button" class="acc-item" data-tab="survey" onclick="openAccTab('survey')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-purple">&#128196;</span>
+          <span class="acc-item-label">Survey Lokasi</span>
+        </span>
+        <span class="acc-item-right">
+          <span class="acc-count">{{ surveys|length }}</span>
+          <span class="acc-chevron">&rsaquo;</span>
+        </span>
+      </button>
+
+      <button type="button" class="acc-item" data-tab="favorites" onclick="openAccTab('favorites')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-pink">&#10084;</span>
+          <span class="acc-item-label">Favorit</span>
+        </span>
+        <span class="acc-item-right">
+          <span class="acc-count">{{ favorites|length }}</span>
+          <span class="acc-chevron">&rsaquo;</span>
+        </span>
+      </button>
+
+      <div class="acc-group-title">PREFERENSI</div>
+
+      <button type="button" class="acc-item" data-tab="notifications" onclick="openAccTab('notifications')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-mint">&#128276;</span>
+          <span class="acc-item-label">Notifikasi</span>
+        </span>
+        <span class="acc-item-right">
+          <span class="acc-count">{{ notifications|length }}</span>
+          <span class="acc-chevron">&rsaquo;</span>
+        </span>
+      </button>
+
+      <button type="button" class="acc-item" data-tab="support" onclick="openAccTab('support')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-teal">&#127911;</span>
+          <span class="acc-item-label">Kontak Support</span>
+        </span>
+        <span class="acc-chevron">&rsaquo;</span>
+      </button>
+
+      <button type="button" class="acc-item" data-tab="search" onclick="openAccTab('search')">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-violet">&#128269;</span>
+          <span class="acc-item-label">Cari</span>
+        </span>
+        <span class="acc-chevron">&rsaquo;</span>
+      </button>
+
+      <a href="{{ url_for('logout') }}" class="acc-item acc-item-logout">
+        <span class="acc-item-left">
+          <span class="acc-icon-box bg-rose">&#10162;</span>
+          <span class="acc-item-label">Keluar</span>
+        </span>
+        <span class="acc-chevron">&rsaquo;</span>
+      </a>
+    </div>
+
+    <!-- Panel Detail Interaktif Menu -->
+    <section class="acc-detail-panel" id="accDetailPanel">
+      <!-- Tab Overview -->
+      <div class="acc-panel-view" id="panel-overview">
+        <h2 class="acc-panel-title">Ringkasan Akun</h2>
+        <p class="acc-panel-desc">Pilih salah satu menu di atas untuk mengelola profil, kata sandi, reservasi, chat, jadwal survey, kamar favorit, atau notifikasi kamu.</p>
+        <div class="acc-quick-actions">
+          <a href="{{ url_for('index') }}" class="acc-btn-primary">Jelajahi Kamar Kost</a>
+          <button type="button" class="acc-btn-secondary" onclick="openAccTab('profile')">Lengkapi Profil</button>
+        </div>
+      </div>
+
+      <!-- Tab Profil -->
+     <div class="acc-panel-view" id="panel-profile">
+        <h2 class="acc-panel-title">Informasi Pribadi &amp; Verifikasi Foto</h2>
+        {% if current_user %}
+          <form method="POST" action="{{ url_for('user_account') }}" enctype="multipart/form-data" class="acc-form">
+            <input type="hidden" name="action" value="update_profile">
+
+            <div class="acc-field">
+              <label for="avatar_photo">Foto Profil (JPG, PNG, WEBP — maks. 10 MB)</label>
+              {% if current_user.avatar_image %}
+                <div class="acc-mt-16">
+                  <img src="{{ url_for('static', filename='uploads/' ~ current_user.avatar_image) }}" alt="Foto Profil" style="width:72px;height:72px;border-radius:50%;object-fit:cover;">
+                </div>
+              {% endif %}
+              <input type="file" id="avatar_photo" name="avatar_photo" accept=".jpg,.jpeg,.png,.webp">
+            </div>
+
+            <div class="acc-field">
+              <label for="full_name">Nama Lengkap</label>
+              <input type="text" id="full_name" name="full_name" value="{{ current_user.full_name or '' }}" placeholder="Masukkan nama lengkap">
+            </div>
+
+            <div class="acc-field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" value="{{ current_user.email or '' }}" placeholder="contoh@email.com">
+            </div>
+
+            <div class="acc-field">
+              <label for="phone">No. Telepon</label>
+              <input type="text" id="phone" name="phone" value="{{ current_user.phone or '' }}" placeholder="Contoh: 081234567890">
+            </div>
+
+            <div class="acc-field">
+              <label>Jenis Kelamin</label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <label style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #cbd5e1;border-radius:10px;cursor:pointer;">
+                  <input type="radio" name="gender" value="Laki-laki" {% if current_user.gender == 'Laki-laki' %}checked{% endif %}>
+                  <span>Laki-laki</span>
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #cbd5e1;border-radius:10px;cursor:pointer;">
+                  <input type="radio" name="gender" value="Perempuan" {% if current_user.gender == 'Perempuan' %}checked{% endif %}>
+                  <span>Perempuan</span>
+                </label>
+              </div>
+            </div>
+
+           <div class="acc-field">
+              <label for="nik">NIK</label>
+              <input type="text" id="nik" name="nik" value="{{ current_user.nik or '' }}" placeholder="Contoh: 1171010101010001">
+            </div>
+
+            <div class="acc-field">
+              <label for="id_card_photo">Foto Identitas (JPG, PNG — maks. 10 MB)</label>
+              <input type="file" id="id_card_photo" name="id_card_photo" accept=".jpg,.jpeg,.png,.webp">
+              {% if current_user.id_card_image %}
+                <div class="acc-muted">Tersimpan: {{ current_user.id_card_image }}</div>
+              {% endif %}
+            </div>
+
+            <div class="acc-field">
+              <label for="selfie_id_photo">Foto Diri &amp; Identitas (JPG, PNG — maks. 10 MB)</label>
+              <input type="file" id="selfie_id_photo" name="selfie_id_photo" accept=".jpg,.jpeg,.png,.webp">
+              {% if current_user.selfie_id_image %}
+                <div class="acc-muted">Tersimpan: {{ current_user.selfie_id_image }}</div>
+              {% endif %}
+            </div>
+
+            <div class="acc-card-item" style="background:#eff6ff;border-left:4px solid #2563eb;">
+              <strong>Catatan Penting:</strong>
+              <ul style="margin:8px 0 0 18px;padding:0;line-height:1.6;">
+                <li>Ukuran foto maksimal 10MB untuk setiap foto.</li>
+                <li>Foto Identitas digunakan untuk memastikan bahwa calon penghuni Kost bukan fiktif.</li>
+                <li>Foto selfie dengan identitas akan diproses untuk verifikasi akun penghuni kost.</li>
+                <li>Pastikan semua foto terlihat jelas, tidak buram, dan tidak terpotong.</li>
+                <li>Gunakan dokumen identitas asli (KTP / KTM / identitas resmi yang berlaku).</li>
+              </ul>
+            </div>
+
+            <button type="submit" class="acc-btn-primary">Simpan Profil &amp; Verifikasi</button>
+          </form>
+        {% else %}
+          <p class="acc-panel-desc">Anda sedang masuk sebagai akun Admin (<strong>{{ session.get("admin_username") }}</strong>).</p>
+        {% endif %}
+        <div class="acc-delete-card" style="margin-top: 24px; padding: 20px; border-radius: 16px; border: 1px solid rgba(220, 38, 38, 0.22); background: linear-gradient(180deg, #fffafa 0%, #fff5f5 100%); box-shadow: 0 8px 20px -12px rgba(220, 38, 38, 0.22);">
+              <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; color: #b91c1c; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(220, 38, 38, 0.14);">
+                <span>🗑️</span>
+                <span>Hapus Akun</span>
+              </div>
+              <p style="margin: 0 0 16px; color: #475569; font-size: 0.94rem; line-height: 1.55;">
+                Hapus akun Anda secara permanen. Tindakan ini tidak dapat dibatalkan.
+              </p>
+              <form method="POST" action="{{ url_for('user_account') }}" onsubmit="return confirm('Yakin ingin menghapus akun ini secara permanen? Semua data terkait akun akan ikut terhapus dan tidak bisa dibatalkan.');">
+                <input type="hidden" name="action" value="delete_account">
+                <button type="submit" style="width: 100%; padding: 12px 18px; border: none; border-radius: 10px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.45);">
+                  Hapus Akun Saya
+                </button>
+              </form>
+            </div>
+      </div>
+
+      <!-- Tab Ubah Kata Sandi -->
+      <div class="acc-panel-view" id="panel-password">
+        <h2 class="acc-panel-title">Ubah Kata Sandi</h2>
+        {% if current_user %}
+          <form method="POST" action="{{ url_for('user_account') }}" class="acc-form">
+            <input type="hidden" name="action" value="change_password">
+            <div class="acc-field">
+              <label for="old_password">Kata Sandi Lama</label>
+              <input type="password" id="old_password" name="old_password" required>
+            </div>
+            <div class="acc-field">
+              <label for="new_password">Kata Sandi Baru</label>
+              <input type="password" id="new_password" name="new_password" minlength="6" required>
+            </div>
+            <div class="acc-field">
+              <label for="confirm_password">Konfirmasi Kata Sandi Baru</label>
+              <input type="password" id="confirm_password" name="confirm_password" minlength="6" required>
+            </div>
+            <button type="submit" class="acc-btn-primary">Perbarui Kata Sandi</button>
+          </form>
+        {% else %}
+          <p class="acc-panel-desc">Perubahan kata sandi akun penyewa tersedia untuk akun pengguna terdaftar.</p>
+        {% endif %}
+      </div>
+
+      <!-- Tab Reservasi -->
+      <div class="acc-panel-view" id="panel-reservations">
+        <h2 class="acc-panel-title">Reservasi Kamar</h2>
+        {% if current_user %}
+          <form method="POST" action="{{ url_for('user_account') }}" class="acc-form">
+            <input type="hidden" name="action" value="add_reservation">
+            <div class="acc-field">
+              <label for="resRoomId">Pilih Kamar</label>
+              <select id="resRoomId" name="room_id" required>
+                {% for room in rooms %}
+                  <option value="{{ room.id }}">{{ room.title }} - Rp {{ "{:,}".format(room.price).replace(",", ".") }}/bln</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="acc-btn-primary">Ajukan Reservasi</button>
+          </form>
+        {% endif %}
+
+        <div class="acc-mt-16">
+          {% if reservations %}
+            {% for r in reservations %}
+              <div class="acc-card-item">
+                <strong>{{ r.room_title }}</strong>
+                <div class="acc-muted">Status: {{ r.status }}</div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="acc-muted">Belum ada reservasi kamar tercatat.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Tab Chat -->
+      <div class="acc-panel-view" id="panel-chat">
+        <h2 class="acc-panel-title">Chat Admin Kost Gen Z</h2>
+        <div class="acc-chat-box">
+          {% if chats %}
+            {% for m in chats %}
+              <div class="acc-bubble {% if m.sender == 'Saya' %}is-me{% else %}is-admin{% endif %}">
+                <strong>{{ m.sender }}:</strong> {{ m.message }}
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="acc-muted">Belum ada pesan chat.</p>
+          {% endif %}
+        </div>
+        {% if current_user %}
+          <form method="POST" action="{{ url_for('user_account') }}" class="acc-inline-form">
+            <input type="hidden" name="action" value="send_chat">
+            <input type="text" name="message" placeholder="Tulis pesan ke admin..." required>
+            <button type="submit" class="acc-btn-primary">Kirim</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Tab Survey Lokasi -->
+      <div class="acc-panel-view" id="panel-survey">
+        <h2 class="acc-panel-title">Jadwal Survey Lokasi</h2>
+        {% if current_user %}
+          <form method="POST" action="{{ url_for('user_account') }}" class="acc-form">
+            <input type="hidden" name="action" value="add_survey">
+            <div class="acc-field">
+              <label for="surveyRoom">Pilih Kamar / Unit</label>
+              <select id="surveyRoom" name="room_title" required>
+                {% for room in rooms %}
+                  <option value="{{ room.title }}">{{ room.title }}</option>
+                {% else %}
+                  <option value="Kamar Kost Gen Z">Kamar Kost Gen Z</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="acc-field">
+              <label for="surveyDate">Tanggal Survey</label>
+              <input type="date" id="surveyDate" name="survey_date" required>
+            </div>
+            <div class="acc-field">
+              <label for="surveyNote">Catatan Waktu / Pertanyaan</label>
+              <input type="text" id="surveyNote" name="note" placeholder="Contoh: Datang sore sekitar jam 16.30">
+            </div>
+            <button type="submit" class="acc-btn-primary">Ajukan Survey</button>
+          </form>
+        {% endif %}
+
+        <div class="acc-mt-16">
+          {% if surveys %}
+            {% for s in surveys %}
+              <div class="acc-card-item">
+                <strong>{{ s.room_title }}</strong> &mdash; {{ s.survey_date }}
+                <div class="acc-muted">{{ s.note or "Tanpa catatan tambahan" }}</div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="acc-muted">Belum ada jadwal survey lokasi.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Tab Favorit -->
+      <div class="acc-panel-view" id="panel-favorites">
+        <h2 class="acc-panel-title">Kamar Favorit</h2>
+        <p class="acc-panel-desc">Simpan kamar pilihanmu ke akun agar tersimpan di database.</p>
+        <div class="acc-fav-catalog">
+          {% for room in rooms %}
+            {% set is_fav = room.id in fav_ids %}
+            <div class="acc-fav-row">
+              <div>
+                <strong>{{ room.title }}</strong>
+                <div class="acc-muted">Rp {{ "{:,}".format(room.price).replace(",", ".") }} / bulan</div>
+              </div>
+              {% if current_user %}
+                <form method="POST" action="{{ url_for('user_account') }}">
+                  <input type="hidden" name="action" value="toggle_favorite">
+                  <input type="hidden" name="room_id" value="{{ room.id }}">
+                  <input type="hidden" name="room_title" value="{{ room.title }}">
+                  <button type="submit" class="acc-btn-secondary">
+                    {{ "Hapus Favorit" if is_fav else "Simpan Favorit" }}
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          {% else %}
+            <p class="acc-muted">Belum ada data kamar tersedia.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Tab Notifikasi -->
+      <div class="acc-panel-view" id="panel-notifications">
+        <h2 class="acc-panel-title">Notifikasi</h2>
+        {% if notifications %}
+          {% for n in notifications %}
+            <div class="acc-card-item">{{ n.message }}</div>
+          {% endfor %}
+        {% else %}
+          <p class="acc-muted">Belum ada notifikasi.</p>
+        {% endif %}
+      </div>
+
+      <!-- Tab Kontak Support -->
+      <div class="acc-panel-view" id="panel-support">
+        <h2 class="acc-panel-title">Kontak Support</h2>
+        <p class="acc-panel-desc">Butuh bantuan seputar kamar, jadwal survey, atau informasi akun? Hubungi tim Kost Penginapan Gen Z.</p>
+        <div class="acc-quick-actions">
+          <a href="https://wa.me/6289678434110?text={{ 'Halo Admin Kost Gen Z, saya butuh bantuan terkait akun dan kamar.'|urlencode }}" target="_blank" rel="noopener" class="acc-btn-primary">
+            Chat WhatsApp Admin
+          </a>
+        </div>
+      </div>
+
+      <!-- Tab Cari -->
+      <div class="acc-panel-view" id="panel-search">
+        <h2 class="acc-panel-title">Cari Kamar</h2>
+        <form action="{{ url_for('index') }}" method="GET" class="acc-inline-form">
+          <input type="text" name="q" placeholder="Cari nama kamar, tipe, atau fasilitas...">
+          <button type="submit" class="acc-btn-primary">Cari</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="acc-bottom-nav" aria-label="Navigasi Bawah">
+    <a href="{{ url_for('index') }}" class="acc-nav-btn">
+      <span class="acc-nav-icon">&#128269;</span>
+      <span>Cari</span>
+    </a>
+    <a href="{{ url_for('chat_page') }}" class="acc-nav-btn">
+      <span class="acc-nav-icon">&#128172;</span>
+      <span>Chat</span>
+    </a>
+    <a href="{{ url_for('index') }}" class="acc-nav-btn">
+      <span class="acc-nav-icon">&#127968;</span>
+      <span>My Kost</span>
+    </a>
+    <button type="button" class="acc-nav-btn" onclick="openAccTab('notifications')">
+      <span class="acc-nav-icon">&#128276;</span>
+      <span>Notifikasi</span>
+    </button>
+    <button type="button" class="acc-nav-btn is-active" onclick="openAccTab('overview')">
+      <span class="acc-nav-icon">&#128100;</span>
+      <span>Akun</span>
+    </button>
+  </nav>
+</div>
+<style>
+  /* Kartu form profil lebih mewah & elegan */
+  #panel-profile .acc-panel-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+/* === Tampilan Mewah Berbasis .acc-page-wrap === */
+  .acc-page-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 18px 16px 115px;
+  }
+
+  .acc-page-wrap > div:first-child,
+  .acc-page-wrap [class*="profile-card"],
+  .acc-page-wrap [class*="profile-header"] {
+    background: linear-gradient(160deg, #ffffff 0%, #fffdf5 65%, #fef9e7 100%);
+    border-radius: 24px;
+    border: 1px solid rgba(217, 179, 95, 0.25);
+    box-shadow: 0 14px 34px -12px rgba(15, 23, 42, 0.12);
+  }
+
+  .acc-page-wrap [class*="section"],
+  .acc-page-wrap [class*="menu-group"] {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.1);
+  }
+
+  .acc-item {
+    border-radius: 14px !important;
+    padding: 12px 14px !important;
+    margin: 3px 0 !important;
+    border: 1px solid transparent !important;
+    transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+  }
+
+  .acc-item:hover {
+    background: #f8fafc !important;
+    border-color: rgba(37, 99, 235, 0.16) !important;
+    transform: translateX(3px);
+    box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.18);
+  }
+
+  .acc-item.is-active,
+  .acc-item.active {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.09) 0%, rgba(254, 240, 138, 0.28) 100%) !important;
+    border-color: rgba(37, 99, 235, 0.25) !important;
+    box-shadow: 0 8px 20px -12px rgba(37, 99, 235, 0.35);
+  }
+
+  .acc-item [class*="badge"],
+  .acc-item [class*="count"] {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid rgba(37, 99, 235, 0.2) !important;
+    border-style: solid !important;
+    font-weight: 700 !important;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 999px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .acc-bottom-nav {
+    backdrop-filter: blur(12px);
+    background: rgba(201, 199, 207, 0.92) !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 -10px 28px -12px rgba(15, 23, 42, 0.14) !important;
+  }
+
+  .acc-nav-btn.is-active {
+    background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 16px -6px rgba(202, 138, 4, 0.45);
+  }
+  #panel-profile .acc-form {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow:
+      0 20px 45px -20px rgba(15, 23, 42, 0.16),
+      0 4px 14px -4px rgba(15, 23, 42, 0.06);
+  }
+
+  #panel-profile .acc-field {
+    margin-bottom: 18px;
+  }
+
+  #panel-profile .acc-field > label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 7px;
+    letter-spacing: 0.01em;
+  }
+
+  /* Input teks, email, dan nomor telepon */
+  #panel-profile input[type="text"],
+  #panel-profile input[type="email"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 15px;
+    font-size: 0.94rem;
+    color: #0f172a;
+    background-color: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    outline: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+
+  #panel-profile input[type="text"]::placeholder,
+  #panel-profile input[type="email"]::placeholder {
+    color: #94a3b8;
+  }
+
+  #panel-profile input[type="text"]:hover,
+  #panel-profile input[type="email"]:hover {
+    border-color: #cbd5e1;
+  }
+
+  #panel-profile input[type="text"]:focus,
+  #panel-profile input[type="email"]:focus {
+    border-color: #2563eb;
+    background-color: #ffffff;
+    box-shadow:
+      0 0 0 4px rgba(37, 99, 235, 0.14),
+      0 8px 20px -10px rgba(37, 99, 235, 0.35);
+  }
+
+  /* Pilihan Jenis Kelamin model pill card */
+  #panel-profile .acc-field label:has(input[type="radio"]) {
+    background: #ffffff !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 10px 16px !important;
+    font-weight: 500;
+    color: #334155;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  #panel-profile .acc-field label:has(input[type="radio"]):hover {
+    border-color: #93c5fd !important;
+    background: #f8faff !important;
+  }
+
+  #panel-profile .acc-field label:has(input[type="radio"]:checked) {
+    border-color: #2563eb !important;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+    color: #1d4ed8 !important;
+    font-weight: 600;
+    box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.35);
+  }
+
+  #panel-profile input[type="radio"] {
+    accent-color: #2563eb;
+    transform: scale(1.08);
+  }
+
+  /* Input upload foto lebih berkelas */
+  #panel-profile input[type="file"] {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 0.86rem;
+    color: #475569;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  #panel-profile input[type="file"]:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  #panel-profile input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  #panel-profile input[type="file"]::file-selector-button:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  /* Preview foto profil */
+  #panel-profile img[alt="Foto Profil"] {
+    border: 3px solid #ffffff !important;
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.28) !important;
+  }
+
+  /* Kotak Catatan Penting premium */
+  #panel-profile .acc-card-item {
+    background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%) !important;
+    border: 1px solid rgba(59, 130, 246, 0.22) !important;
+    border-left: 4px solid #2563eb !important;
+    border-radius: 14px !important;
+    padding: 16px 18px !important;
+    color: #1e293b;
+    box-shadow: 0 10px 25px -15px rgba(37, 99, 235, 0.25);
+    margin-bottom: 20px;
+  }
+
+  #panel-profile .acc-card-item strong {
+    color: #1e3a8a;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+  }
+
+  #panel-profile .acc-card-item li {
+    margin-bottom: 4px;
+    color: #334155;
+    font-size: 0.87rem;
+  }
+
+  /* Tombol simpan dengan efek mewah */
+  #panel-profile .acc-btn-primary {
+    width: 100%;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 14px 28px -10px rgba(29, 78, 216, 0.55);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  #panel-profile .acc-btn-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+    box-shadow: 0 18px 32px -10px rgba(29, 78, 216, 0.65);
+  }
+
+  #panel-profile .acc-btn-primary:active {
+    transform: translateY(0);
+  }
+  /* Perjelas tombol & ikon pensil di sebelah nama */
+  .acc-edit-pencil {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: #2563eb !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 16px 16px !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45) !important;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  .acc-edit-pencil:hover {
+    transform: translateY(-1px) scale(1.05);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 20px -4px rgba(37, 99, 235, 0.6) !important;
+  }
+  /* === Tombol Beranda & Keluar Lebih Rapi dan Mewah === */
+  .acc-top-actions,
+  .acc-page-wrap .acc-header-actions,
+  .acc-page-wrap [class*="top-bar"],
+  .acc-page-wrap [class*="action-row"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .acc-top-link,
+  .acc-page-wrap a[href="/"],
+  .acc-page-wrap a[href*="beranda"],
+  .acc-page-wrap a[href*="home"],
+  .acc-page-wrap a[href*="logout"],
+  .acc-page-wrap button[onclick*="logout"],
+  .acc-page-wrap a[href*="keluar"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 15px !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid rgba(15, 23, 42, 0.12) !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+    cursor: pointer !important;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease !important;
+  }
+
+  .acc-top-link:hover,
+  .acc-page-wrap a[href="/"]:hover,
+  .acc-page-wrap a[href*="beranda"]:hover,
+  .acc-page-wrap a[href*="home"]:hover {
+    transform: translateY(-1px) !important;
+    background: #f8fafc !important;
+    border-color: rgba(37, 99, 235, 0.35) !important;
+    color: #1d4ed8 !important;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.14) !important;
+  }
+
+  .acc-top-link.is-logout,
+  .acc-page-wrap a[href*="logout"],
+  .acc-page-wrap button[onclick*="logout"],
+  .acc-page-wrap a[href*="keluar"] {
+    background: #fff5f5 !important;
+    color: #dc2626 !important;
+    border-color: rgba(220, 38, 38, 0.22) !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08) !important;
+  }
+
+  .acc-top-link.is-logout:hover,
+  .acc-page-wrap a[href*="logout"]:hover,
+  .acc-page-wrap button[onclick*="logout"]:hover,
+  .acc-page-wrap a[href*="keluar"]:hover {
+    transform: translateY(-1px) !important;
+    background: #fee2e2 !important;
+    border-color: rgba(220, 38, 38, 0.4) !important;
+    color: #b91c1c !important;
+    box-shadow: 0 8px 18px rgba(220, 38, 38, 0.16) !important;
+  }
+  /* === Background Mewah Berdimensi === */
+  body {
+    background-color: #fbf7e8;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(250, 204, 21, 0.24) 0%, transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 50% 92%, rgba(217, 119, 6, 0.12) 0%, transparent 50%),
+      radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+    background-attachment: fixed;
+  }
+</style>
+<script>
+(function() {
+  window.openAccTab = function(tabName) {
+    const validTabs = [
+      "overview", "profile", "password", "reservations",
+      "chat", "survey", "favorites", "notifications", "support", "search"
+    ];
+    const target = validTabs.includes(tabName) ? tabName : "overview";
+
+    document.querySelectorAll(".acc-panel-view").forEach(el => {
+      el.classList.toggle("is-active", el.id === "panel-" + target);
+    });
+
+    document.querySelectorAll(".acc-item[data-tab]").forEach(btn => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-tab") === target);
+    });
+
+    const panel = document.getElementById("panel-" + target);
+    if (panel && target !== "overview") {
+      setTimeout(function() {
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        const firstInput = panel.querySelector("input:not([type='hidden']), select, textarea");
+        if (firstInput) {
+          setTimeout(function() {
+            firstInput.focus();
+          }, 200);
+        }
+      }, 120);
+    }
+  
+  };
+window.openProfileEditor = function() {
+    window.openAccTab("profile");
+    const panel = document.getElementById("panel-profile");
+    const fullNameInput = document.getElementById("full_name");
+    if (panel) {
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (fullNameInput) {
+      setTimeout(() => fullNameInput.focus(), 250);
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const pencilBtn = document.getElementById("edit-profile-pencil");
+    if (pencilBtn) {
+      pencilBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        window.openProfileEditor();
+      });
+    }
+  });
+  openAccTab("{{ active_tab or 'overview' }}");
+})();
+</script>

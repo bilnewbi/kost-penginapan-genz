@@ -1,0 +1,519 @@
+{% extends "layout_atas.html" %}
+{% block title %}{{ room.title }} — Detail Kamar | Kost Gen Z{% endblock %}
+
+{% block content %}
+<style>
+  .detail-wrap { max-width: 760px; margin: 28px auto; }
+  .detail-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+  .gallery-box { position: relative; background: #0f172a; }
+  .gallery-img { width: 100%; height: 340px; object-fit: cover; display: block; }
+  .photo-counter {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .price-big { color: #d97706; font-size: 1.7rem; font-weight: 800; }
+  .info-box { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; background: #f8fafc; }
+  .booking-summary-box {
+  margin-top: 18px !important;
+  padding: 18px !important;
+  border-top: 1px solid #eef0f4 !important;
+  background-color: #ffffff !important;
+}
+
+.booking-perks {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-bottom: 16px !important;
+}
+
+.perk-badge {
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: #15803d !important;
+  background-color: #f0fdf4 !important;
+  border: 1px solid #bbf7d0 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+}
+
+.booking-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+  flex-wrap: wrap !important;
+}
+
+.booking-label {
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  color: #1f2937 !important;
+  margin: 0 !important;
+}
+
+.qty-control {
+  display: inline-flex !important;
+  align-items: center !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+}
+
+.qty-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border: none !important;
+  background: #f8f9fb !important;
+  color: #111827 !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+.qty-btn:hover {
+  background: #ffcf00 !important;
+}
+
+.qty-value {
+  min-width: 82px !important;
+  text-align: center !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  color: #111827 !important;
+}
+
+.option-pills {
+  display: inline-flex !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.option-pill {
+  padding: 7px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid #d1d5db !important;
+  background: #ffffff !important;
+  color: #374151 !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.option-pill.active {
+  background: #111827 !important;
+  border-color: #111827 !important;
+  color: #ffcf00 !important;
+}
+
+.booking-total-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 14px !important;
+  border-radius: 12px !important;
+  background: #f8f9fb !important;
+  border: 1px solid #e5e7eb !important;
+  margin: 16px 0 14px !important;
+  flex-wrap: wrap !important;
+}
+
+.total-title {
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+.total-sub {
+  font-size: 0.8rem !important;
+  color: #6b7280 !important;
+  margin-top: 2px !important;
+}
+
+.total-price {
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  color: #d97706 !important;
+}
+
+.btn-lanjut-booking {
+  width: 100% !important;
+  padding: 12px 16px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: #ffcf00 !important;
+  color: #111827 !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+.btn-lanjut-booking:hover {
+  background: #eab308 !important;
+}
+
+.booking-note {
+  margin-top: 8px !important;
+  font-size: 0.78rem !important;
+  color: #6b7280 !important;
+  text-align: center !important;
+}
+
+</style>
+
+ <div class="detail-wrap">
+  <div class="detail-card">
+    <div class="detail-topbar">
+      <a href="{{ url_for('index') }}" class="btn-back-kamar">
+        <span>&larr;</span>
+        <span>Kembali ke Daftar Kamar</span>
+      </a>
+      <span class="detail-topbar-label">DETAIL KAMAR</span>
+    </div>
+
+    {% set all_photos = [] %}
+    {% if room.image %}
+      {% set _ = all_photos.append(room.image) %}
+    {% endif %}
+    {% if room.photos %}
+      {% for p in room.photos %}
+        {% if p.filename not in all_photos %}
+          {% set _ = all_photos.append(p.filename) %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    <div class="gallery-box">
+      {% if all_photos %}
+        <div id="roomCarousel" class="carousel slide" data-bs-ride="false">
+          <div class="carousel-inner">
+            {% for foto in all_photos %}
+              <div class="carousel-item {% if loop.first %}active{% endif %}">
+                <img src="{{ url_for('static', filename='uploads/' + foto) }}"
+                     class="gallery-img"
+                     alt="{{ room.title }}">
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if all_photos|length > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#roomCarousel" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Sebelumnya</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#roomCarousel" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Berikutnya</span>
+            </button>
+          {% endif %}
+        </div>
+        <div class="photo-counter" id="photoCounter">1 / {{ all_photos|length }}</div>
+      {% else %}
+        <div class="py-5 text-center text-white">Belum ada foto kamar</div>
+      {% endif %}
+    </div>
+
+    <div class="p-4">
+      <h1 class="h4 fw-bold mb-1">{{ room.title }}</h1>
+     <div class="price-big mb-3">Rp {{ "{:,.0f}".format(room.price) }} <small class="text-muted">/ Bulan</small></div>
+
+      {% if room.facilities %}
+<div class="info-box mb-3" id="fasilitasBox" data-raw-facilities="{{ room.facilities or '' }}">
+  <div class="small fw-bold text-uppercase text-muted mb-2">Fasilitas</div>
+  <div id="fasilitasRendered">
+    <div class="text-white small">{{ room.facilities }}</div>
+  </div>
+</div>
+      {% endif %}
+
+      {% if room.location %}
+        <div class="info-box mb-3">
+          <div class="small fw-bold text-uppercase text-muted mb-1">Lokasi</div>
+          <div>{{ room.location }}</div>
+        </div>
+      {% endif %}
+
+      {% if room.description %}
+        <div class="info-box mb-4">
+          <div class="small fw-bold text-uppercase text-muted mb-1">Deskripsi</div>
+          <p class="mb-0">{{ room.description }}</p>
+        </div>
+      {% endif %}
+
+      
+      <div class="booking-summary-box" id="bookingSummaryBox">
+  <div class="booking-perks">
+    <span class="perk-badge">✓ Konfirmasi Cepat</span>
+    <span class="perk-badge">✓ Aturan Jelas</span>
+    <span class="perk-badge">✓ Siap Huni</span>
+  </div>
+
+  <div class="booking-row">
+    <label class="booking-label">Jumlah Kamar</label>
+    <div class="qty-control">
+      <button type="button" class="qty-btn" id="btnMinusKamar" aria-label="Kurangi kamar">−</button>
+      <span class="qty-value" id="qtyKamarText">1 kamar</span>
+      <button type="button" class="qty-btn" id="btnPlusKamar" aria-label="Tambah kamar">+</button>
+    </div>
+  </div>
+
+  <div class="booking-row">
+    <label class="booking-label">Durasi Sewa (Bulan)</label>
+    <div class="qty-control">
+      <button type="button" class="qty-btn" id="btnMinusDurasi" aria-label="Kurangi durasi">−</button>
+      <span class="qty-value" id="qtyDurasiText">1 bulan</span>
+      <button type="button" class="qty-btn" id="btnPlusDurasi" aria-label="Tambah durasi">+</button>
+    </div>
+  </div>
+
+  <div class="booking-row">
+    <label class="booking-label">Jumlah Penghuni</label>
+    <div class="option-pills" id="guestOptions">
+      <button type="button" class="option-pill active" data-guest="1 orang">1 orang</button>
+      <button type="button" class="option-pill" data-guest="2 orang">2 orang</button>
+    </div>
+  </div>
+
+  <div class="booking-row">
+    <label class="booking-label">Preferensi Merokok</label>
+    <div class="option-pills" id="smokeOptions">
+      <button type="button" class="option-pill active" data-smoke="Bebas rokok">Bebas rokok</button>
+      <button type="button" class="option-pill" data-smoke="Area merokok">Area merokok</button>
+    </div>
+  </div>
+
+  <div class="booking-total-card">
+    <div>
+      <div class="total-title"><span id="summaryKamar">1</span> kamar dipilih · <span id="summaryDurasi">1</span> bulan</div>
+      <div class="total-sub" id="summaryMeta">1 orang · Bebas rokok</div>
+    </div>
+    <div class="total-price" id="summaryTotalPrice">Rp 0</div>
+  </div>
+
+  <button type="button" class="btn-lanjut-booking" id="btnLanjutBooking">
+    Lanjutkan Pemesanan &rsaquo;
+  </button>
+  <div class="booking-note">Anda belum dikenakan biaya sebelum konfirmasi pemesanan.</div>
+</div>
+
+<script>
+  (function () {
+    const rawPriceText = "{{ room.price or 0 }}";
+    const unitPrice = parseInt(String(rawPriceText).replace(/[^0-9]/g, ""), 10) || 0;
+
+    let jumlahKamar = 1;
+    let durasiBulan = 1;
+    let penghuni = "1 orang";
+    let merokok = "Bebas rokok";
+
+    const qtyKamarText = document.getElementById("qtyKamarText");
+    const qtyDurasiText = document.getElementById("qtyDurasiText");
+    const summaryKamar = document.getElementById("summaryKamar");
+    const summaryDurasi = document.getElementById("summaryDurasi");
+    const summaryMeta = document.getElementById("summaryMeta");
+    const summaryTotalPrice = document.getElementById("summaryTotalPrice");
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function updateSummary() {
+      qtyKamarText.textContent = jumlahKamar + " kamar";
+      qtyDurasiText.textContent = durasiBulan + " bulan";
+      summaryKamar.textContent = jumlahKamar;
+      summaryDurasi.textContent = durasiBulan;
+      summaryMeta.textContent = penghuni + " · " + merokok;
+      summaryTotalPrice.textContent = formatRupiah(unitPrice * jumlahKamar * durasiBulan);
+    }
+
+    document.getElementById("btnMinusKamar").addEventListener("click", function () {
+      if (jumlahKamar > 1) {
+        jumlahKamar -= 1;
+        updateSummary();
+      }
+    });
+
+    document.getElementById("btnPlusKamar").addEventListener("click", function () {
+      if (jumlahKamar < 10) {
+        jumlahKamar += 1;
+        updateSummary();
+      }
+    });
+
+    document.getElementById("btnMinusDurasi").addEventListener("click", function () {
+      if (durasiBulan > 1) {
+        durasiBulan -= 1;
+        updateSummary();
+      }
+    });
+
+    document.getElementById("btnPlusDurasi").addEventListener("click", function () {
+      if (durasiBulan < 24) {
+        durasiBulan += 1;
+        updateSummary();
+      }
+    });
+
+    document.querySelectorAll("#guestOptions .option-pill").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#guestOptions .option-pill").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        btn.classList.add("active");
+        penghuni = btn.getAttribute("data-guest");
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll("#smokeOptions .option-pill").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#smokeOptions .option-pill").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        btn.classList.add("active");
+        merokok = btn.getAttribute("data-smoke");
+        updateSummary();
+      });
+    });
+
+   document.getElementById("btnLanjutBooking").addEventListener("click", function () {
+  const baseUrl = "{{ url_for('booking_detail_tamu', room_id=room.id) }}";
+  const params = new URLSearchParams({
+    qty: jumlahKamar,
+    months: durasiBulan,
+    guests: penghuni,
+    smoking: merokok
+  });
+  window.location.href = baseUrl + "?" + params.toString();
+});
+
+    updateSummary();
+  })();
+</script>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const carouselEl = document.getElementById("roomCarousel");
+    const counterEl = document.getElementById("photoCounter");
+    if (carouselEl && counterEl) {
+      const total = carouselEl.querySelectorAll(".carousel-item").length;
+      carouselEl.addEventListener("slid.bs.carousel", function (e) {
+        counterEl.textContent = `${e.to + 1} / ${total}`;
+      });
+    }
+  });
+</script>
+</div>
+</div>
+<style>
+  .fac-group-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin: 10px 0 6px;
+  }
+  .fac-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .fac-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    font-size: 0.85rem;
+  }
+  .fac-icon {
+    color: #fbbf24;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+</style>
+
+<script>
+(function () {
+  const box = document.getElementById("fasilitasBox");
+  const target = document.getElementById("fasilitasRendered");
+  if (!box || !target) return;
+
+  const raw = (box.getAttribute("data-raw-facilities") || "").trim();
+  if (!raw) return;
+
+  const parts = raw
+    .split(/[\n,•|]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) return;
+
+  const groups = {
+    kamar: { title: "Fasilitas Dalam Kamar", items: [] },
+    mandi: { title: "Fasilitas Kamar Mandi", items: [] },
+    parkir: { title: "Parkir", items: [] },
+    bersama: { title: "Fasilitas Bersama & Lainnya", items: [] },
+  };
+
+  function pickIcon(label) {
+    const t = label.toLowerCase();
+    if (t.includes("kasur") || t.includes("springbed") || t.includes("bantal")) return "🛏️";
+    if (t.includes("ac")) return "❄️";
+    if (t.includes("lemari")) return "🚪";
+    if (t.includes("meja") || t.includes("kursi")) return "🪑";
+    if (t.includes("wifi") || t.includes("internet")) return "📶";
+    if (t.includes("tv")) return "📺";
+    if (t.includes("jendela") || t.includes("ventilasi")) return "🪟";
+    if (t.includes("shower") || t.includes("toilet") || t.includes("kloset") || t.includes("air panas") || t.includes("wastafel") || t.includes("mandi")) return "🚿";
+    if (t.includes("parkir") || t.includes("motor") || t.includes("mobil") || t.includes("sepeda")) return "🅿️";
+    if (t.includes("dapur") || t.includes("kulkas") || t.includes("dispenser")) return "🍳";
+    if (t.includes("laundry") || t.includes("cuci") || t.includes("jemur")) return "🧺";
+    if (t.includes("cctv") || t.includes("keamanan") || t.includes("security")) return "🛡️";
+    return "✓";
+  }
+
+  parts.forEach((item) => {
+    const t = item.toLowerCase();
+    const icon = pickIcon(item);
+    if (t.includes("mandi") || t.includes("shower") || t.includes("toilet") || t.includes("kloset") || t.includes("air panas") || t.includes("wastafel")) {
+      groups.mandi.items.push({ label: item, icon });
+    } else if (t.includes("parkir") || t.includes("motor") || t.includes("mobil") || t.includes("sepeda")) {
+      groups.parkir.items.push({ label: item, icon });
+    } else if (t.includes("dapur") || t.includes("bersama") || t.includes("kulkas") || t.includes("laundry") || t.includes("ruang tamu") || t.includes("gazebo") || t.includes("cctv")) {
+      groups.bersama.items.push({ label: item, icon });
+    } else {
+      groups.kamar.items.push({ label: item, icon });
+    }
+  });
+
+  let html = "";
+  Object.values(groups).forEach((g) => {
+    if (g.items.length > 0) {
+      html += `<div class="fac-group-title">${g.title}</div><div class="fac-grid">`;
+      g.items.forEach((it) => {
+        html += `<div class="fac-pill"><span class="fac-icon">${it.icon}</span><span>${it.label}</span></div>`;
+      });
+      html += `</div>`;
+    }
+  });
+
+  if (html) target.innerHTML = html;
+})();
+</script>
+{% endblock %}

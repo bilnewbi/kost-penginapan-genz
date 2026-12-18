@@ -1,0 +1,89 @@
+<footer class="footer mt-5 py-4">
+  <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+    <div><strong>KOST PENGINAPAN GEN Z</strong><div class="small text-secondary">Tempat nyaman untuk memulai cerita baru.</div></div>
+    <div class="small text-secondary">© 2026 Kost Gen Z. All rights reserved.</div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<!-- Wadah Tombol Mengambang (Agent AI di atas Hubungi Admin) -->
+<div style="position: fixed; bottom: 84px; right: 20px; z-index: 1040; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+  <!-- Tombol TikTok & Instagram Owner di atas Agent AI -->
+<!-- Tombol TikTok Owner di atas Agent AI -->
+<a href="https://www.tiktok.com/@v_abilstyle"
+   target="_blank"
+   rel="noopener noreferrer"
+   style="display: inline-flex; align-items: center; gap: 8px; background-color: #111827; color: #ffffff; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 6px 18px rgba(0,0,0,0.22);">
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#25F4EE" d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V8.82a7.35 7.35 0 0 0 4.3 1.38V7.1c-1.38 0-2.7-.6-3.64-1.28Z"/>
+    <path fill="#FE2C55" d="M17.6 6.82A4.28 4.28 0 0 1 16.54 4h-1.05v1.82c.94.68 2.26 1.28 3.64 1.28v2.05a7.35 7.35 0 0 1-3.25-.76v6.93a5.69 5.69 0 0 1-6.75 5.59c.9.27 1.88.41 2.91.41 3.14 0 5.69-2.55 5.69-5.7V9.82a7.35 7.35 0 0 0 4.3 1.38V8.1c-1.38 0-2.7-.6-3.64-1.28Z"/>
+    <path fill="#FFFFFF" d="M15.54 3h-2.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-.74 0-1.4-.31-1.87-.81-.46.47-.73 1.11-.73 1.81 0 1.44 1.18 2.6 2.6 2.6 1.43 0 2.59-1.12 2.59-2.5V6.2c.94.68 2.26 1.28 3.64 1.28V5.1A4.28 4.28 0 0 1 15.54 3Z"/>
+  </svg>
+  <span>TikTok</span>
+</a>
+
+<!-- Tombol Instagram Owner di atas Agent AI -->
+<a href="https://www.instagram.com/abil_anak_baiik/"
+   target="_blank"
+   rel="noopener noreferrer"
+   style="display: inline-flex; align-items: center; gap: 8px; background: #111827; color: #ffffff; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 6px 18px rgba(0,0,0,0.22);">
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="igGradOwner" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#f58529"/>
+        <stop offset="50%" stop-color="#dd2a7b"/>
+        <stop offset="100%" stop-color="#8134af"/>
+      </linearGradient>
+    </defs>
+    <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#igGradOwner)" stroke-width="2.2"/>
+    <circle cx="12" cy="12" r="4.2" fill="none" stroke="url(#igGradOwner)" stroke-width="2.2"/>
+    <circle cx="17.4" cy="6.6" r="1.3" fill="url(#igGradOwner)"/>
+  </svg>
+  <span>Instagram</span>
+</a>
+  <!-- Tombol Agent AI -->
+  <a href="{{ url_for('chat_page') }}"
+     style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #1e293b, #0f172a); color: #fbbf24; border: 1.5px solid #f59e0b; padding: 10px 16px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 0.92rem; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);">
+    <span>✨</span>
+    <span>Agent AI</span>
+  </a>
+
+  <!-- Tombol WhatsApp Hubungi Admin -->
+  <a href="https://wa.me/6289678434110?text=Halo%20Admin%20Kost%20Gen%20Z%2C%20..."
+     target="_blank"
+     rel="noopener noreferrer"
+     style="display: inline-flex; align-items: center; gap: 8px; background-color: #22c55e; color: #ffffff; padding: 10px 16px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 0.92rem; box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);">
+    <!-- Logo Whatsapp SVG -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+      <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326z"/>
+    </svg>
+    <span>Hubungi Admin</span>
+  </a>
+</div>
+<nav class="acc-bottom-nav" aria-label="Navigasi Bawah">
+  <a href="{{ url_for('index') }}" class="acc-nav-btn {% if request.endpoint == 'index' %}is-active{% endif %}">
+    <span class="acc-nav-icon">&#128269;</span>
+    <span>Cari</span>
+  </a>
+
+  <a href="{{ url_for('chat_page') }}" class="acc-nav-btn{% if request.endpoint == 'chat_page' %} is-active{% endif %}">
+    <span class="acc-nav-icon">&#128172;</span>
+    <span>Chat</span>
+  </a>
+
+  <a href="{{ url_for('index') }}" class="acc-nav-btn">
+    <span class="acc-nav-icon">&#127968;</span>
+    <span>My Kost</span>
+  </a>
+
+  <a href="{{url_for('notifications_page') if (session.get('user_id') or is_user_logged_in or logged_in) else url_for('user_login', next=url_for('user_account', tab='notifications')) }}" class="acc-nav-btn">
+    <span class="acc-nav-icon">&#128276;</span>
+    <span>Notifikasi</span>
+  </a>
+
+  <a href="{{ url_for('user_account') if (session.get('user_id') or is_user_logged_in or logged_in) else url_for('user_login', next=url_for('user_account')) }}" class="acc-nav-btn {% if request.endpoint == 'user_account' %}is-active{% endif %}">
+    <span class="acc-nav-icon">&#128100;</span>
+    <span>{% if session.get('user_id') or is_user_logged_in or logged_in %}Akun{% else %}Masuk{% endif %}</span>
+  </a>
+</nav>

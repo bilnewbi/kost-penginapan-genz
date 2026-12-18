@@ -1,0 +1,564 @@
+{% include "layout_atas.html" %}
+
+<style>
+  .pay-lux-wrap {
+    max-width: 780px;
+    margin: 0 auto 105px auto;
+    padding: 24px 14px;
+  }
+
+  .pay-lux-card {
+    background: linear-gradient(145deg, #12151c 0%, #191e29 55%, #12151c 100%);
+    border: 1px solid rgba(245, 194, 66, 0.28);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    color: #f8fafc;
+    overflow: hidden;
+  }
+
+  .pay-lux-header {
+    background: radial-gradient(circle at top right, rgba(245, 194, 66, 0.24), transparent 60%);
+    padding: 24px 28px 18px 28px;
+    border-bottom: 1px solid rgba(245, 194, 66, 0.16);
+  }
+
+  .pay-gold-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    background: linear-gradient(135deg, #f5c242, #d99b16);
+    color: #111318;
+  }
+
+  .pay-summary-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 18px 20px;
+  }
+
+  .pay-total-amount {
+    font-size: 1.55rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ffe082, #f5b92b, #ffd56b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .pay-method-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .pay-account-card {
+    background: rgba(15, 18, 25, 0.85);
+    border: 1px solid rgba(245, 194, 66, 0.22);
+    border-radius: 16px;
+    padding: 15px 16px;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .pay-account-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(245, 194, 66, 0.65);
+    box-shadow: 0 10px 24px rgba(245, 194, 66, 0.12);
+  }
+
+  .pay-copy-btn {
+    background: rgba(245, 194, 66, 0.14);
+    color: #ffd56b;
+    border: 1px solid rgba(245, 194, 66, 0.35);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .pay-copy-btn:hover {
+    background: #f5c242;
+    color: #111318;
+  }
+
+  .pay-lux-body {
+    padding: 24px 28px 30px 28px;
+  }
+
+  .pay-lux-input,
+  .pay-lux-select {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    border-radius: 13px !important;
+    padding: 11px 14px !important;
+  }
+
+  .pay-lux-select option {
+    background: #161a22;
+    color: #ffffff;
+  }
+
+  .pay-lux-input:focus,
+  .pay-lux-select:focus {
+    border-color: #f5c242 !important;
+    box-shadow: 0 0 0 3px rgba(245, 194, 66, 0.18) !important;
+  }
+
+  .pay-lux-input::placeholder {
+    color: rgba(226, 232, 240, 0.45);
+  }
+
+  .pay-dropzone {
+    border: 1.5px dashed rgba(245, 194, 66, 0.45);
+    background: rgba(245, 194, 66, 0.04);
+    border-radius: 16px;
+    padding: 16px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .pay-dropzone:hover {
+    border-color: #f5c242;
+    background: rgba(245, 194, 66, 0.08);
+  }
+
+  .btn-lux-gold {
+    background: linear-gradient(135deg, #ffd56b 0%, #f5b727 55%, #d6940c 100%);
+    color: #111318;
+    border: none;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 12px 24px;
+    box-shadow: 0 10px 24px rgba(245, 183, 39, 0.28);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .btn-lux-gold:hover {
+    transform: translateY(-1px);
+    color: #111318;
+    box-shadow: 0 14px 28px rgba(245, 183, 39, 0.38);
+  }
+
+  .btn-lux-wa {
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #ffffff;
+    border: none;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 12px 22px;
+    box-shadow: 0 10px 22px rgba(34, 197, 94, 0.24);
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  .btn-lux-wa:hover {
+    transform: translateY(-1px);
+    color: #ffffff;
+    opacity: 0.96;
+  }
+
+  .pay-preview-img {
+    max-height: 290px;
+    border-radius: 16px;
+    border: 1px solid rgba(245, 194, 66, 0.35);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  @media (max-width: 576px) {
+    .pay-lux-header,
+    .pay-lux-body {
+      padding: 18px;
+    }
+    .pay-total-amount {
+      font-size: 1.25rem;
+    }
+  }
+</style>
+
+<div class="pay-lux-wrap">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <a href="javascript:history.back()" class="btn btn-dark rounded-circle border border-secondary-subtle px-3 py-2">&larr;</a>
+      <div>
+        <div class="small text-muted">Kost Penginapan Gen Z &bull; Pembayaran Instan</div>
+        <h4 class="fw-bold mb-0">Checkout & Pembayaran Kamar</h4>
+      </div>
+    </div>
+    <span class="pay-gold-badge">&#10024; VIP Booking Pass</span>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} rounded-4 shadow-sm">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="pay-lux-card">
+    <div class="pay-lux-header">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <div class="small text-warning fw-semibold mb-1">RINCIAN RESERVASI</div>
+          <h5 class="fw-bold text-white mb-1">{{ room.title }}</h5>
+          <div class="small" style="color: #cbd5e1;">
+            {{ qty }} Kamar &bull; {{ months }} Bulan &bull; {{ guests }} &bull; {{ smoking }}
+          </div>
+        </div>
+        <div class="text-sm-end">
+          <div class="small" style="color: #94a3b8;">Total Tagihan</div>
+          <div class="pay-total-amount">Rp {{ "{:,.0f}".format(total_bayar).replace(",", ".") }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pay-lux-body">
+      <div class="mb-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <span class="fw-bold text-warning">1. Pilih Rekening / E-Wallet Tujuan</span>
+      <span class="small d-block" style="color: #94a3b8;">Klik Salin untuk menyalin nomor atau pilih metode tujuan</span>
+    </div>
+    <div class="d-flex gap-1 flex-wrap" id="filterMetodeBayar">
+      <button type="button" class="btn btn-sm btn-warning fw-semibold active" data-filter="all">Semua</button>
+      <button type="button" class="btn btn-sm btn-outline-light" data-filter="ewallet">E-Wallet</button>
+      <button type="button" class="btn btn-sm btn-outline-light" data-filter="bank">Bank</button>
+      <button type="button" class="btn btn-sm btn-outline-light" data-filter="syariah">Syariah & Daerah</button>
+      <button type="button" class="btn btn-sm btn-outline-light" data-filter="qris">QRIS</button>
+    </div>
+  </div>
+
+  <div class="pay-method-grid" id="daftarMetodeBayar">
+    <!-- E-Wallet -->
+    <div class="pay-account-card metode-item" data-kategori="ewallet" data-metode="DANA / E-Wallet">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">DANA</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('089678434110', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">0896-7843-4110</div>
+      <div class="small" style="color: #94a3b8;">a.n. Admin Kost Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="ewallet" data-metode="GoPay">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">GoPay</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('089678434110', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">0896-7843-4110</div>
+      <div class="small" style="color: #94a3b8;">a.n. Admin Kost Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="ewallet" data-metode="OVO">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">OVO</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('089678434110', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">0896-7843-4110</div>
+      <div class="small" style="color: #94a3b8;">a.n. Admin Kost Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="ewallet" data-metode="ShopeePay">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">ShopeePay</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('089678434110', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">0896-7843-4110</div>
+      <div class="small" style="color: #94a3b8;">a.n. Admin Kost Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="ewallet" data-metode="LinkAja">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">LinkAja</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('089678434110', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">0896-7843-4110</div>
+      <div class="small" style="color: #94a3b8;">a.n. Admin Kost Gen Z</div>
+    </div>
+
+    <!-- Bank Utama & Swasta -->
+    <div class="pay-account-card metode-item" data-kategori="bank" data-metode="BCA">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">Bank BCA</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('1234567890', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">1234567890</div>
+      <div class="small" style="color: #94a3b8;">a.n. Kost Penginapan Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="bank" data-metode="Mandiri">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">Bank Mandiri</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('1234567890', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">1234567890</div>
+      <div class="small" style="color: #94a3b8;">a.n. Kost Penginapan Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="bank" data-metode="BRI">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">Bank BRI</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('1234567890', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">1234567890</div>
+      <div class="small" style="color: #94a3b8;">a.n. Kost Penginapan Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="bank" data-metode="BNI">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">Bank BNI</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('1234567890', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">1234567890</div>
+      <div class="small" style="color: #94a3b8;">a.n. Kost Penginapan Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="bank" data-metode="CIMB Niaga">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">CIMB Niaga</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('1234567890', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">1234567890</div>
+      <div class="small" style="color: #94a3b8;">a.n. Kost Penginapan Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="bank" data-metode="Permata">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">PermataBank</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('1234567890', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">1234567890</div>
+      <div class="small" style="color: #94a3b8;">a.n. Kost Penginapan Gen Z</div>
+    </div>
+
+    <!-- Bank Syariah & Daerah -->
+    <div class="pay-account-card metode-item" data-kategori="syariah" data-metode="BSI">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">Bank Syariah Indonesia (BSI)</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('1234567890', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">1234567890</div>
+      <div class="small" style="color: #94a3b8;">a.n. Kost Penginapan Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="syariah" data-metode="Bank Aceh Syariah">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">Bank Aceh Syariah</span>
+        <button type="button" class="pay-copy-btn" onclick="salinNomor('1234567890', this)">Salin</button>
+      </div>
+      <div class="fw-bold text-warning fs-6">1234567890</div>
+      <div class="small" style="color: #94a3b8;">a.n. Kost Penginapan Gen Z</div>
+    </div>
+
+    <div class="pay-account-card metode-item" data-kategori="qris" data-metode="QRIS">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold text-white">QRIS All Payment</span>
+        <span class="badge text-bg-warning">Scan QR</span>
+      </div>
+      <div class="fw-bold text-warning fs-6">Scan Kode QR di Bawah</div>
+      <div class="small" style="color: #94a3b8;">Mendukung semua E-Wallet & Mobile Banking</div>
+    </div>
+  </div>
+</div>
+
+      <form method="POST" enctype="multipart/form-data">
+        <div class="fw-bold text-warning mb-3">2. Unggah Bukti Transfer & Konfirmasi</div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+           <label class="form-label fw-semibold small" style="color: #e2e8f0;">Metode Pembayaran</label>
+<select name="metode_pembayaran" class="form-select pay-lux-select">
+  <option value="DANA / E-Wallet" {% if metode == "DANA / E-Wallet" %}selected{% endif %}>DANA</option>
+      <option value="GoPay" {% if metode == "GoPay" %}selected{% endif %}>GoPay</option>
+      <option value="OVO" {% if metode == "OVO" %}selected{% endif %}>OVO</option>
+      <option value="ShopeePay" {% if metode == "ShopeePay" %}selected{% endif %}>ShopeePay</option>
+      <option value="LinkAja" {% if metode == "LinkAja" %}selected{% endif %}>LinkAja</option>
+      <option value="BCA" {% if metode == "BCA" %}selected{% endif %}>Transfer Bank BCA</option>
+      <option value="Mandiri" {% if metode == "Mandiri" %}selected{% endif %}>Transfer Bank Mandiri</option>
+      <option value="BRI" {% if metode == "BRI" %}selected{% endif %}>Transfer Bank BRI</option>
+      <option value="BNI" {% if metode == "BNI" %}selected{% endif %}>Transfer Bank BNI</option>
+      <option value="CIMB Niaga" {% if metode == "CIMB Niaga" %}selected{% endif %}>Transfer CIMB Niaga</option>
+      <option value="Permata" {% if metode == "Permata" %}selected{% endif %}>Transfer PermataBank</option>
+      <option value="BSI" {% if metode == "BSI" %}selected{% endif %}>Transfer BSI</option>
+      <option value="Bank Aceh Syariah" {% if metode == "Bank Aceh Syariah" %}selected{% endif %}>Transfer Bank Aceh Syariah</option>
+      <option value="QRIS" {% if metode == "QRIS" %}selected{% endif %}>QRIS</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small" style="color: #e2e8f0;">Nama Pengirim</label>
+            <input type="text"
+                   name="nama_pengirim"
+                   value="{{ nama_pengirim or '' }}"
+                   class="form-control pay-lux-input"
+                   placeholder="Contoh: Abil Musfirahman"
+                   required>
+          </div>
+        </div>
+
+        <div id="qrisBox" class="pay-summary-box mb-3 {% if metode != 'QRIS' %}d-none{% endif %}" style="border-color: rgba(245, 194, 66, 0.35);">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <span class="fw-bold text-warning">Scan QRIS Kost Penginapan Gen Z</span>
+            <span class="small" style="color: #94a3b8;">Mendukung semua E-Wallet & Mobile Banking</span>
+          </div>
+          <div class="text-center py-2">
+            <img src="{{ url_for('static', filename='images/qris.kost.jpeg') }}"
+                 alt="QRIS Pembayaran Kost Gen Z"
+                 class="img-fluid pay-preview-img"
+                 style="max-height: 260px; background: #ffffff; padding: 8px;">
+            <div class="small mt-2" style="color: #cbd5e1;">
+              Nominal: <strong class="text-warning">Rp {{ "{:,.0f}".format(total_bayar).replace(",", ".") }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="pay-dropzone mb-3">
+          <label class="form-label fw-semibold small text-warning d-block mb-2">
+            Bukti Transfer / Screenshot Struk (JPG, PNG, WEBP)
+          </label>
+          <input type="file"
+                 id="buktiBayarInput"
+                 name="bukti_bayar"
+                 accept="image/*"
+                 class="form-control pay-lux-input"
+                 required>
+
+          <div id="livePreviewWrap" class="mt-3 d-none">
+            <div class="small mb-2" style="color: #cbd5e1;">Preview bukti yang akan dikirim:</div>
+            <img id="livePreviewImg" src="" alt="Preview Bukti" class="img-fluid pay-preview-img">
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold small" style="color: #e2e8f0;">Catatan Tambahan (Opsional)</label>
+          <input type="text"
+                 name="catatan"
+                 class="form-control pay-lux-input"
+                 placeholder="Contoh: Masuk tanggal 15 Desember, transfer dari DANA">
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+          <button type="submit" class="btn btn-lux-gold">
+            Kirim Bukti Pembayaran
+          </button>
+
+          <a href="https://wa.me/6289678434110?text=Halo%20Admin%20Kost%20Gen%20Z%2C%20saya%20sudah%20mengunggah%20bukti%20pembayaran%20kamar%20{{ room.title | urlencode }}%20({{ qty }}%20kamar%2C%20{{ months }}%20bulan)."
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn btn-lux-wa">
+            Konfirmasi via WhatsApp
+          </a>
+        </div>
+      </form>
+
+      {% if bukti_url %}
+        <hr class="my-4" style="border-color: rgba(245, 194, 66, 0.25);">
+        <div class="pay-summary-box">
+          <div class="fw-bold text-warning mb-2">&#10003; Bukti Pembayaran Berhasil Tersimpan</div>
+          <div class="small mb-3" style="color: #cbd5e1;">
+            Status reservasi & notifikasi akunmu sudah diperbarui. Kamu juga bisa klik tombol WhatsApp di atas untuk mempercepat verifikasi admin.
+          </div>
+          <img src="{{ bukti_url }}" alt="Bukti Pembayaran" class="img-fluid pay-preview-img">
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  function salinNomor(teks, btnEl) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks);
+    } else {
+      const temp = document.createElement("textarea");
+      temp.value = teks;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+    const labelAsli = btnEl.textContent;
+    btnEl.textContent = "Tersalin!";
+    setTimeout(() => {
+      btnEl.textContent = labelAsli;
+    }, 1500);
+  }
+
+  const buktiInput = document.getElementById("buktiBayarInput");
+  const previewWrap = document.getElementById("livePreviewWrap");
+  const previewImg = document.getElementById("livePreviewImg");
+
+  if (buktiInput && previewWrap && previewImg) {
+    buktiInput.addEventListener("change", function () {
+      const file = this.files && this.files[0];
+      if (!file) {
+        previewWrap.classList.add("d-none");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        previewImg.src = e.target.result;
+        previewWrap.classList.remove("d-none");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const metodeSelect = document.querySelector('select[name="metode_pembayaran"]');
+  const qrisBox = document.getElementById("qrisBox");
+
+  function toggleQrisBox() {
+    if (!metodeSelect || !qrisBox) return;
+    if (metodeSelect.value === "QRIS") {
+      qrisBox.classList.remove("d-none");
+    } else {
+      qrisBox.classList.add("d-none");
+    }
+  }
+
+  if (metodeSelect) {
+    toggleQrisBox();
+    metodeSelect.addEventListener("change", toggleQrisBox);
+  }
+
+  (function () {
+  const filterBtns = document.querySelectorAll("#filterMetodeBayar [data-filter]");
+  const items = document.querySelectorAll("#daftarMetodeBayar .metode-item");
+  const selectMetode = document.querySelector('select[name="metode_pembayaran"]');
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-filter");
+      filterBtns.forEach((b) => {
+        b.classList.remove("btn-warning", "fw-semibold", "active");
+        b.classList.add("btn-outline-light");
+      });
+      btn.classList.remove("btn-outline-light");
+      btn.classList.add("btn-warning", "fw-semibold", "active");
+
+      items.forEach((item) => {
+        const kat = item.getAttribute("data-kategori");
+        item.style.display = (target === "all" || kat === target) ? "" : "none";
+      });
+    });
+  });
+
+  items.forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".pay-copy-btn")) return;
+      const namaMetode = card.getAttribute("data-metode");
+      if (selectMetode && namaMetode) {
+        selectMetode.value = namaMetode;
+        selectMetode.dispatchEvent(new Event("change"));
+      }
+    });
+  });
+})();
+</script>
+
+{% include "layout_bawah.html" %}
